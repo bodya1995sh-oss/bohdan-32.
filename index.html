@@ -1811,6 +1811,22 @@
         }
       } catch (e) {}
 
+      const GFORM_ACTION_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSemrarl_gUcJ2tgE8QI8eUi-3O936Qa18pE2SHhOqyCk_fMOQ/formResponse';
+      const ATTENDANCE_MAP = {
+        'Так, із задоволенням!': 'Варіант 1',
+        'На жаль, не зможу': 'Варіант 2'
+      };
+      const DRINKS_MAP = {
+        'Віскі': 'Варіант 1',
+        'Ром': 'Варіант 2',
+        'Вино': 'Варіант 3',
+        'Джин': 'Варіант 4',
+        'Горілка': 'Варіант 5',
+        'Шампанське': 'Варіант 6',
+        'Безалкогольне пиво': 'Варіант 7',
+        'Соки / Вода': 'Варіант 8'
+      };
+
       rsvpForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const name = guestNameInput.value.trim();
@@ -1827,6 +1843,22 @@
           return cb.value;
         });
 
+        const formParams = new URLSearchParams();
+        formParams.append('entry.631601477', name);
+        formParams.append('entry.582688713', ATTENDANCE_MAP[attendance] || 'Варіант 1');
+        drinks.forEach(function (d) {
+          formParams.append('entry.1075660001', DRINKS_MAP[d] || d);
+        });
+
+        try {
+          fetch(GFORM_ACTION_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: formParams.toString()
+          }).catch(function () {});
+        } catch (err) {}
+
         const payload = { name: name, attendance: attendance, drinks: drinks };
         try {
           localStorage.setItem('bohdan32_rsvp', JSON.stringify(payload));
@@ -1835,7 +1867,7 @@
         renderRsvpSummary(payload);
         rsvpForm.style.display = 'none';
         rsvpSuccess.classList.add('is-visible');
-        showToast('Відповідь збережено!');
+        showToast('Відповідь надіслано до Google Форми!');
       });
 
       editRsvpBtn.addEventListener('click', function () {
